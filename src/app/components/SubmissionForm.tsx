@@ -1,5 +1,7 @@
 'use client';
 
+import api from "@/services/api";
+
 import React, { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
@@ -118,14 +120,26 @@ export default function SubmissionForm() {
     setCharCount(0);
   }, [setValue]);
 
-  const onSubmit = async () => {
+  const onSubmit = async (data: FormValues) => {
+  try {
     setIsAnalyzing(true);
-    // BACKEND INTEGRATION: POST /api/submissions { content, aiSource, analysisDepth, context }
-    await new Promise((res) => setTimeout(res, 2200));
+
+    const response = await api.post("/analyze", {
+      text: data.content,
+    });
+
+    console.log(response.data);
+
+    toast.success("Analysis completed!");
+
+    router.push("/analysis-results");
+  } catch (error) {
+    console.error(error);
+    toast.error("Backend connection failed.");
+  } finally {
     setIsAnalyzing(false);
-    toast.success('Analysis complete — 4 claims flagged for review');
-    router.push('/analysis-results');
-  };
+  }
+};
 
   const selectedSourceObj = aiSources.find((s) => s.id === selectedSource);
 

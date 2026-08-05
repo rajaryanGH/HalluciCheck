@@ -19,3 +19,22 @@ function getTextColor(score: number): string {
   if (score >= 25) return 'text-disputed';
   return 'text-hallucinated';
 }
+
+export default function ConfidenceBar({ score, showLabel = true, height = 'sm' }: ConfidenceBarProps) {
+  const heightClass = height === 'sm' ? 'h-1.5' : 'h-2';
+  return (
+    <div className="flex items-center gap-2 w-full">
+      <div className={`flex-1 confidence-bar-track ${heightClass}`}>
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${getBarColor(score)}`}
+          style={{ width: `${score}%` }}
+        />
+      </div>
+      {showLabel && (
+        <span className={`text-xs font-semibold tabular-nums w-8 text-right ${getTextColor(score)}`}>
+          {score}%
+        </span>
+      )}
+    </div>
+  );
+}
