@@ -1,17 +1,10 @@
 from fastapi import APIRouter
-from pydantic import BaseModel
+from app.models.schemas import AnalyzeRequest, AnalyzeResponse
+from app.services.detector import analyze_text
 
 router = APIRouter()
 
 
-class AnalyzeRequest(BaseModel):
-    text: str
-
-
-@router.post("/analyze")
+@router.post("/analyze", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest):
-    return {
-        "success": True,
-        "message": "Analysis received successfully!",
-        "received_text": request.text,
-    }
+    return analyze_text(request.text)
