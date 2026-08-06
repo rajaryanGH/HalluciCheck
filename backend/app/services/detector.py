@@ -1,13 +1,11 @@
-from app.exceptions import internal_server_error
+from app.services.llm import ask_llm
 
 
 def analyze_text(text: str):
-    try:
-        return {
-            "success": True,
-            "message": "Analysis received successfully!",
-            "received_text": text,
-        }
+    answer = ask_llm(f"Reply with exactly one sentence: {text}")
 
-    except Exception:
-        internal_server_error()
+    return {
+        "success": True,
+        "message": "LLM connected successfully",
+        "received_text": answer,
+    }

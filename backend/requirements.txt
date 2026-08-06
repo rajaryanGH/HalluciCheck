@@ -3,5 +3,5 @@ uvicorn
 python-dotenv
 pydantic
 httpx
-groq
+groq>=0.31.0
 tavily-python
