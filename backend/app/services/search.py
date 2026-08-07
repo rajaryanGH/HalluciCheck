@@ -5,11 +5,15 @@ client = TavilyClient(api_key=TAVILY_API_KEY)
 
 
 def search_web(query: str):
-    response = client.search(
-        query=query,
-        search_depth="basic",
-        max_results=3,
-    )
+    try:
+        response = client.search(
+            query=query,
+            search_depth="basic",
+            max_results=3,
+        )
+
+    except Exception:
+        raise Exception("Tavily search failed.")
 
     evidence = []
 

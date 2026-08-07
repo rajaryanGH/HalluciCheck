@@ -5,6 +5,6 @@ from app.services.detector import analyze_text
 router = APIRouter()
 
 
-@router.post("/analyze", response_model=AnalyzeResponse)
+@router.post("/analyze")
 def analyze(request: AnalyzeRequest):
     return analyze_text(request.text)

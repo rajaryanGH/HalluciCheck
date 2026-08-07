@@ -1,27 +1,42 @@
-import json
-
-from app.services.search import search_web
-from app.services.llm import ask_llm
+from app.services.claim_extractor import extract_claims
+from app.services.verifier import verify_claim
+from app.services.risk_calculator import calculate_risk
+from app.utils.logger import logger
+from fastapi import HTTPException
 
 
 def analyze_text(text: str):
-    evidence = search_web(text)
+    logger.info("Starting analysis")
 
-    llm_response = ask_llm(text, evidence)
+    try:
+        claims = extract_claims(text)
 
-    result = json.loads(llm_response)
+        verified_claims = []
 
-    sources = []
+        for claim in claims:
+            verified_claims.append(
+                verify_claim(claim)
+            )
 
-    for item in evidence:
-        sources.append({
-            "title": item["title"],
-            "url": item["url"]
-        })
+        risk = calculate_risk(verified_claims)
 
-    return {
-        "success": True,
-        "message": "Analysis completed successfully",
-        "result": result,
-        "sources": sources
-    }
+        return {
+            "success": True,
+            "message": "Analysis completed successfully",
+            "risk": risk,
+            "total_claims": len(verified_claims),
+            "false_claims": sum(
+                1
+                for claim in verified_claims
+                if claim["verdict"].lower() == "false"
+            ),
+            "claims": verified_claims
+        }
+
+    except Exception as e:
+        logger.exception("Analysis failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
