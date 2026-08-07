@@ -1,11 +1,14 @@
+from app.services.search import search_web
 from app.services.llm import ask_llm
 
 
 def analyze_text(text: str):
-    answer = ask_llm(f"Reply with exactly one sentence: {text}")
+    evidence = search_web(text)
+
+    analysis = ask_llm(text, evidence)
 
     return {
         "success": True,
-        "message": "LLM connected successfully",
-        "received_text": answer,
+        "message": "Analysis completed successfully",
+        "received_text": analysis,
     }
