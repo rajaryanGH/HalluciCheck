@@ -38,7 +38,7 @@ console.log("Data:", data);
           falseClaims={data.false_claims}
         />
 
-        <VerificationSummaryTable />
+        <VerificationSummaryTable claims={data.claims} />
 
         <ClaimsTable claims={data.claims} />
       </div>
