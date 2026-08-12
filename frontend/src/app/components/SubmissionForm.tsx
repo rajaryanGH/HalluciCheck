@@ -1,6 +1,9 @@
 'use client';
 
 import api from "@/services/api";
+import {
+  saveAnalysisToHistory,
+} from "@/services/history";
 
 import React, { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
@@ -125,14 +128,26 @@ export default function SubmissionForm() {
   try {
     setIsAnalyzing(true);
 
-    const response = await api.post("/analyze", {
-      text: data.content,
-    });
+const response = await api.post("/analyze", {
+  text: data.content,
+});
 
-    localStorage.setItem(
-      "analysisResult",
-      JSON.stringify(response.data)
-    );
+const result = response.data;
+
+localStorage.setItem(
+  "analysisResult",
+  JSON.stringify(result)
+);
+
+saveAnalysisToHistory({
+  id: crypto.randomUUID(),
+  createdAt: new Date().toISOString(),
+  totalClaims: result.total_claims,
+  falseClaims: result.false_claims,
+  riskLevel: result.risk.level,
+  riskScore: result.risk.score,
+  analysisData: result,
+});
 
 
     toast.success("Analysis completed!");

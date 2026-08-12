@@ -27,6 +27,7 @@ const navItems = [
   { label: 'Submit Content', href: '/', icon: FileText },
   { label: 'Analysis Results', href: '/analysis-results', icon: BarChart2 },
   { label: 'Claim Detail', href: '/claim-detail', icon: Layers },
+  { label: 'History', href: '/history', icon: BookOpen },
 ];
 
 export default function Topbar() {
