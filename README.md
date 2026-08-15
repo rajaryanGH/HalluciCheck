@@ -233,7 +233,7 @@ You will also need the required API credentials for the AI/model services used b
 
 ---
 
-## Clone the Repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/rajaryanGH/HalluciCheck.git
@@ -247,7 +247,7 @@ cd HalluciCheck
 
 ---
 
-## Frontend Setup
+### Frontend Setup
 
 Move into the frontend directory:
 
@@ -277,7 +277,7 @@ http://localhost:3000
 
 ---
 
-## Backend Setup
+### Backend Setup
 
 Open another terminal and move into the backend directory:
 
@@ -287,7 +287,7 @@ cd backend
 
 Create a Python virtual environment.
 
-### Windows
+#### Windows
 
 ```powershell
 python -m venv venv
@@ -327,7 +327,7 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## Environment Variables
+### Environment Variables
 
 Do not commit API keys or other secrets to GitHub.
 
