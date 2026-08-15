@@ -153,10 +153,24 @@ saveAnalysisToHistory({
     toast.success("Analysis completed!");
 
     router.push("/analysis-results");
-  } catch (error) {
-    console.error(error);
-    toast.error("Backend connection failed.");
-  } finally {
+  } catch (error: any) {
+  console.error(error);
+
+  if (error.response) {
+    toast.error(
+      error.response.data?.message ??
+      "Analysis failed. Please try again."
+    );
+  } else if (error.request) {
+    toast.error(
+      "Cannot connect to the backend. Please make sure the server is running."
+    );
+  } else {
+    toast.error(
+      "Something went wrong. Please try again."
+    );
+  }
+} finally {
     setIsAnalyzing(false);
   }
 };
@@ -367,6 +381,14 @@ saveAnalysisToHistory({
               : 'Paste content above to begin'}
           </span>
         </div>
+        {isAnalyzing && (
+  <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3">
+    <div className="flex items-center gap-2 text-sm text-primary">
+      <Loader2 className="animate-spin" size={16} />
+      Verifying claims and searching trusted sources...
+    </div>
+  </div>
+)}
         <button
           type="submit"
           disabled={isAnalyzing || !contentValue}

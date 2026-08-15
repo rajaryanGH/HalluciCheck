@@ -43,7 +43,7 @@ export default function Topbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-card border-b border-border shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-md shadow-sm">
       <div className="max-w-screen-2xl mx-auto px-4 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-4">
         {/* Logo */}
         <div className="flex items-center gap-3 shrink-0">
@@ -54,7 +54,7 @@ export default function Topbar() {
             </span>
           </div>
           <div className="hidden md:flex items-center gap-1 ml-2">
-            <span className="text-xs font-medium bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
+            <span className="text-xs font-medium bg-primary text-white shadow-md px-2 py-0.5 rounded-full border border-primary/20">
               Beta
             </span>
           </div>
@@ -69,9 +69,9 @@ export default function Topbar() {
               <Link
                 key={`nav-${item?.href}`}
                 href={item?.href}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 ${
                   isActive
-                    ? 'bg-primary/10 text-primary' :'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                    ? 'hover:border-primary hover:shadow-md text-primary' :'text-muted-foreground hover:text-foreground hover:bg-secondary'
                 }`}
               >
                 <Icon size={15} />
@@ -96,8 +96,13 @@ export default function Topbar() {
               onClick={() => { setNotifOpen(!notifOpen); setUserMenuOpen(false); }}
               className="relative p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-all duration-150"
             >
-              <Bell size={18} />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+              <Bell
+                size={18}
+                className="hover:animate-pulse"
+              />
+              <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></span>
+
+              <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-red-500"></span>
             </button>
             {notifOpen && (
               <div className="absolute right-0 top-full mt-2 w-80 card-elevated-md fade-in z-50">
