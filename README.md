@@ -108,7 +108,7 @@ A persistent database can be introduced in a future version.
 
 HalluciCheck follows a modular frontend-backend architecture designed for claim-level AI verification.
 
-## System Architecture
+### System Architecture
 
 ```text
                          ┌─────────────────────┐
@@ -182,9 +182,9 @@ HalluciCheck follows a modular frontend-backend architecture designed for claim-
                          └─────────────────────┘
 
 ```                        
-## Backend API
+### Backend API
 
-### Analyze Content
+#### Analyze Content
 
 ```http
 POST /analyze
