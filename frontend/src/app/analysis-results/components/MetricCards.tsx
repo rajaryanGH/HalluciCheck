@@ -45,27 +45,32 @@ export default function MetricCards({
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
       {metrics.map((metric) => {
         const Icon = metric.icon;
 
         return (
           <div
             key={metric.id}
-            className="card-elevated p-5 rounded-xl"
+            className="card-elevated rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-border"
           >
             <div className="flex items-center justify-between">
-              <Icon className={metric.color} size={24} />
-              <span className="text-3xl font-bold">
-                {metric.value}
-              </span>
-            </div>
+          <div
+          className={`flex h-12 w-12 items-center justify-center rounded-full bg-secondary ${metric.color}`}
+          >
+          <Icon size={24} />
+          </div>    
 
-            <h3 className="mt-4 font-semibold">
+          <span className="text-3xl font-bold text-foreground">
+          {metric.value}
+          </span>
+          </div>
+
+            <h3 className="mt-5 text-lg font-semibold text-foreground">
               {metric.label}
             </h3>
 
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               {metric.sub}
             </p>
           </div>

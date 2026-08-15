@@ -123,7 +123,7 @@ export default function ClaimsTable({
           <h3 className="text-base font-semibold text-foreground">Extracted Claims</h3>
           <p className="text-xs text-muted-foreground mt-0.5">{filtered.length} of {allClaims.length} claims shown</p>
         </div>
-        <div className="flex items-center gap-2">
+       <div className="flex w-full sm:w-auto flex-col sm:flex-row gap-2">
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -131,7 +131,7 @@ export default function ClaimsTable({
               placeholder="Search claims..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-2 text-sm border border-input rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary w-48 transition-all"
+              className="w-full sm:w-56 pl-8 pr-3 py-2 text-sm border border-input rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary transition-all"
             />
           </div>
           <button className="flex items-center gap-1.5 px-3 py-2 text-sm text-muted-foreground border border-border rounded-lg hover:bg-secondary transition-all">
@@ -165,9 +165,9 @@ export default function ClaimsTable({
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="min-w-[900px] w-full">
           <thead>
-            <tr className="border-b border-border bg-secondary/30">
+            <tr className="sticky top-0 border-b border-border bg-secondary/80 backdrop-blur">
               <th className="px-4 py-3 text-left">
                 <button
                   onClick={() => handleSort('index')}
@@ -199,69 +199,104 @@ export default function ClaimsTable({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((claim) => {
-              const VerdictIcon = verdictIcons[claim.verdict];
-              const isExpanded = expandedId === claim.id;
-              return (
-                <React.Fragment key={claim.id}>
-                  <tr
-                    className={`border-b border-border hover:bg-secondary/40 transition-colors cursor-pointer ${
-                      claim.verdict === 'hallucinated' ? 'bg-[var(--hallucinated-bg)]/30' : ''
-                    }`}
-                    onClick={() => setExpandedId(isExpanded ? null : claim.id)}
-                  >
-                    <td className="px-4 py-3.5 text-sm text-muted-foreground tabular-nums font-medium">
-                      {claim.index}
-                    </td>
-                    <td className="px-4 py-3.5 max-w-sm">
-                      <p className="text-sm text-foreground leading-snug line-clamp-2">{claim.text}</p>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <Badge variant={claim.verdict}>
-                        <VerdictIcon size={10} />
-                        {verdictLabels[claim.verdict]}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3.5 min-w-[140px]">
-                      <ConfidenceBar score={claim.confidence} />
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-md">
-                        {claim.category}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-sm text-muted-foreground tabular-nums">
-                      {claim.sourcesCount}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <Link
-                        href="/claim-detail"
-                        onClick={(e) => e.stopPropagation()}
-                        className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
-                      >
-                        View <ExternalLink size={11} />
-                      </Link>
-                    </td>
-                  </tr>
-                  {isExpanded && (
-                    <tr key={`${claim.id}-expanded`} className="border-b border-border bg-secondary/20 fade-in">
-                      <td colSpan={7} className="px-8 py-3">
-                        <p className="text-sm text-secondary-foreground leading-relaxed">{claim.explanation}</p>
-                        <Link href="/claim-detail" className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2 font-medium">
-                          View full evidence and sources <ExternalLink size={11} />
-                        </Link>
-                      </td>
-                    </tr>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </tbody>
+  {filtered.length === 0 ? (
+    <tr>
+      <td colSpan={7} className="py-10 text-center">
+        <div className="flex flex-col items-center gap-3">
+          <Search className="text-muted-foreground" size={36} />
+          <h3 className="font-semibold text-foreground">
+            No matching claims
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Try changing the search term or filter.
+          </p>
+        </div>
+      </td>
+    </tr>
+  ) : (
+    filtered.map((claim) => {
+      const VerdictIcon = verdictIcons[claim.verdict];
+      const isExpanded = expandedId === claim.id;
+
+      return (
+        <React.Fragment key={claim.id}>
+          <tr
+            className={`border-b border-border hover:bg-primary/5 transition-colors cursor-pointer ${
+              claim.verdict === 'hallucinated'
+                ? 'bg-[var(--hallucinated-bg)]/30'
+                : ''
+            }`}
+            onClick={() => setExpandedId(isExpanded ? null : claim.id)}
+          >
+            <td className="px-4 py-3.5 text-sm text-muted-foreground tabular-nums font-medium">
+              {claim.index}
+            </td>
+
+            <td className="px-4 py-3.5 max-w-sm">
+              <p className="text-sm text-foreground leading-snug line-clamp-2">
+                {claim.text}
+              </p>
+            </td>
+
+            <td className="px-4 py-3.5">
+              <Badge variant={claim.verdict}>
+                <VerdictIcon size={10} />
+                {verdictLabels[claim.verdict]}
+              </Badge>
+            </td>
+
+            <td className="px-4 py-3.5 min-w-[140px]">
+              <ConfidenceBar score={claim.confidence} />
+            </td>
+
+            <td className="px-4 py-3.5">
+              <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-md">
+                {claim.category}
+              </span>
+            </td>
+
+            <td className="px-4 py-3.5 text-sm text-muted-foreground tabular-nums">
+              {claim.sourcesCount}
+            </td>
+
+            <td className="px-4 py-3.5">
+              <Link
+                href="/claim-detail"
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+              >
+                View <ExternalLink size={11} />
+              </Link>
+            </td>
+          </tr>
+
+          {isExpanded && (
+            <tr className="border-b border-border bg-secondary/20 fade-in">
+              <td colSpan={7} className="px-8 py-3">
+                <p className="text-sm text-secondary-foreground leading-relaxed">
+                  {claim.explanation}
+                </p>
+
+                <Link
+                  href="/claim-detail"
+                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2 font-medium"
+                >
+                  View full evidence and sources
+                  <ExternalLink size={11} />
+                </Link>
+              </td>
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    })
+  )}
+</tbody>
         </table>
       </div>
 
       {/* Pagination */}
-      <div className="px-5 py-4 flex items-center justify-between border-t border-border">
+     <div className="px-5 py-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between border-t border-border">
         <p className="text-xs text-muted-foreground">
           Showing <span className="font-medium text-foreground">{filtered.length}</span> of{' '}
           <span className="font-medium text-foreground">{allClaims.length}</span> claims
