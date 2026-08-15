@@ -1,6 +1,9 @@
 'use client';
 
 import api from "@/services/api";
+import {
+  saveAnalysisToHistory,
+} from "@/services/history";
 
 import React, { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
@@ -125,23 +128,49 @@ export default function SubmissionForm() {
   try {
     setIsAnalyzing(true);
 
-    const response = await api.post("/analyze", {
-      text: data.content,
-    });
+const response = await api.post("/analyze", {
+  text: data.content,
+});
 
-    localStorage.setItem(
-      "analysisResult",
-      JSON.stringify(response.data)
-    );
+const result = response.data;
+
+localStorage.setItem(
+  "analysisResult",
+  JSON.stringify(result)
+);
+
+saveAnalysisToHistory({
+  id: crypto.randomUUID(),
+  createdAt: new Date().toISOString(),
+  totalClaims: result.total_claims,
+  falseClaims: result.false_claims,
+  riskLevel: result.risk.level,
+  riskScore: result.risk.score,
+  analysisData: result,
+});
 
 
     toast.success("Analysis completed!");
 
     router.push("/analysis-results");
-  } catch (error) {
-    console.error(error);
-    toast.error("Backend connection failed.");
-  } finally {
+  } catch (error: any) {
+  console.error(error);
+
+  if (error.response) {
+    toast.error(
+      error.response.data?.message ??
+      "Analysis failed. Please try again."
+    );
+  } else if (error.request) {
+    toast.error(
+      "Cannot connect to the backend. Please make sure the server is running."
+    );
+  } else {
+    toast.error(
+      "Something went wrong. Please try again."
+    );
+  }
+} finally {
     setIsAnalyzing(false);
   }
 };
@@ -352,6 +381,14 @@ export default function SubmissionForm() {
               : 'Paste content above to begin'}
           </span>
         </div>
+        {isAnalyzing && (
+  <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3">
+    <div className="flex items-center gap-2 text-sm text-primary">
+      <Loader2 className="animate-spin" size={16} />
+      Verifying claims and searching trusted sources...
+    </div>
+  </div>
+)}
         <button
           type="submit"
           disabled={isAnalyzing || !contentValue}
