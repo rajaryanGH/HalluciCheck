@@ -262,8 +262,16 @@ export default function ClaimsTable({
             <td className="px-4 py-3.5">
               <Link
                 href="/claim-detail"
-                onClick={(e) => e.stopPropagation()}
+
+                onClick={(e) => {
+                  e.stopPropagation();
+                  localStorage.setItem(
+                    'selectedClaimIndex',
+                    String(claim.index - 1)
+                  );
+                }}
                 className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+
               >
                 View <ExternalLink size={11} />
               </Link>
