@@ -38,7 +38,8 @@ def verify_claim(claim: str):
             "sources": [
                 {
                     "title": item["title"],
-                    "url": item["url"]
+                    "url": item["url"],
+                    "content": item.get("content", "")[:3000]
                 }
                 for item in evidence
             ]
@@ -49,7 +50,8 @@ def verify_claim(claim: str):
     for item in evidence:
         sources.append({
             "title": item["title"],
-            "url": item["url"]
+            "url": item["url"],
+            "content": item.get("content", "")[:3000]
         })
 
     verdict = result.get("verdict")
