@@ -144,78 +144,83 @@ A persistent database can be introduced in a future version.
 ---
 
 ## Project Structure
+## System Architecture
+
+HalluciCheck follows a modular frontend-backend architecture designed for claim-level AI verification.
+
+## System Architecture
 
 ```text
-HalluciCheck/
-│
-├── frontend/
-│   ├── public/
-│   │   └── assets/
-│   │       └── images/
-│   │
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── analysis-results/
-│   │   │   │   ├── components/
-│   │   │   │   └── page.tsx
-│   │   │   │
-│   │   │   ├── claim-detail/
-│   │   │   │   ├── components/
-│   │   │   │   └── page.tsx
-│   │   │   │
-│   │   │   ├── components/
-│   │   │   │   ├── RecentSubmissionsSidebar.tsx
-│   │   │   │   ├── SubmissionForm.tsx
-│   │   │   │   └── SubmissionTips.tsx
-│   │   │   │
-│   │   │   ├── history/
-│   │   │   │   └── page.tsx
-│   │   │   │
-│   │   │   └── page.tsx
-│   │   │
-│   │   ├── components/
-│   │   │   ├── ui/
-│   │   │   ├── AppLayout.tsx
-│   │   │   └── Topbar.tsx
-│   │   │
-│   │   ├── services/
-│   │   │   ├── api.ts
-│   │   │   └── history.ts
-│   │   │
-│   │   └── styles/
-│   │
-│   ├── package.json
-│   └── ...
-│
-├── backend/
-│   ├── app/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   ├── config.py
-│   │   └── main.py
-│   │
-│   ├── tests/
-│   ├── requirements.txt
-│   └── ...
-│
-└── README.md
-```
-
----
-
-## Frontend Routes
-
-| Route               | Purpose                                    |
-| ------------------- | ------------------------------------------ |
-| `/`                 | Submit AI-generated content for analysis   |
-| `/analysis-results` | Display analysis results                   |
-| `/claim-detail`     | Display detailed information about a claim |
-| `/history`          | Display previously completed analyses      |
-
----
-
+                         ┌─────────────────────┐
+                         │        USER         │
+                         │  AI-Generated Text  │
+                         └──────────┬──────────┘
+                                    │
+                                    ▼
+                    ┌────────────────────────────┐
+                    │      HALLUCICHECK          │
+                    │     Analysis Engine        │
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                    ┌────────────────────────────┐
+                    │      Claim Extraction      │
+                    │  Break response into       │
+                    │  individual factual claims │
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                    ┌────────────────────────────┐
+                    │     Evidence Retrieval     │
+                    │                            │
+                    │   Tavily Web Search API    │
+                    │   Retrieve relevant sources│
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                    ┌────────────────────────────┐
+                    │     Evidence Processing    │
+                    │                            │
+                    │  Clean & prepare retrieved │
+                    │       source evidence      │
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                    ┌────────────────────────────┐
+                    │      AI Verification       │
+                    │                            │
+                    │       Groq LLM             │
+                    │  Claim + Evidence Analysis │
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                    ┌────────────────────────────┐
+                    │    Verification Result     │
+                    │                            │
+                    │  Verdict                   │
+                    │  Confidence                │
+                    │  Explanation               │
+                    │  Sources                   │
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                    ┌────────────────────────────┐
+                    │      Results Dashboard     │
+                    │                            │
+                    │  Risk Score                │
+                    │  Claims & Verdicts         │
+                    │  Evidence & Sources        │
+                    │  Claim Details             │
+                    │  Suggested Corrections     │
+                    └─────────────┬──────────────┘
+                                  │
+                                  ▼
+                         ┌─────────────────────┐
+                         │       USER          │
+                         │ Evidence-Based      │
+                         │ Verification        │
+                         └─────────────────────┘
+                         
 ## Backend API
 
 ### Analyze Content
@@ -368,9 +373,12 @@ Do not commit API keys or other secrets to GitHub.
 Example backend environment configuration:
 
 ```env
-NVIDIA_API_KEY=your_api_key
-NVIDIA_BASE_URL=your_base_url
-NVIDIA_MODEL=your_model
+GROQ_API_KEY=your-groq-api-key-here
+TAVILY_API_KEY=your-tavily-api-key-here
+ENVIRONMENT=development
+PORT=8000
+LLM_PROVIDER=groq
+LLM_MODEL=llama-3.3-70b-versatile
 ```
 
 The actual values depend on the model and API configuration being used by the project.
@@ -461,7 +469,7 @@ analysisResult
 Analysis history is stored under:
 
 ```text
-truthlens_analysis_history
+hallucicheck_analysis_history 
 ```
 
 This approach is suitable for the current hackathon MVP because it avoids introducing database infrastructure while allowing the history functionality to be demonstrated.
