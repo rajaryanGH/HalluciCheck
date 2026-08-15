@@ -65,46 +65,6 @@ History currently uses browser `localStorage`, allowing users to:
 
 The frontend is designed to work across desktop and mobile layouts, including responsive navigation.
 
----
-
-## System Architecture
-
-HalluciCheck follows a frontend-backend architecture.
-
-```text
-User
- |
- v
-Next.js Frontend
- |
- | POST /analyze
- v
-FastAPI Backend
- |
- v
-Analysis Engine
- |
- v
-Structured Analysis Response
- |
- v
-Next.js Results Interface
- |
- +----------------------+
- |                      |
- v                      v
-Current Analysis     Analysis History
-localStorage         localStorage
-```
-
-The frontend communicates with the FastAPI backend through an HTTP API.
-
-The current analysis result is stored locally so that the results page can display the returned analysis data.
-
-Analysis history is also stored locally for the current MVP implementation.
-
----
-
 ## Technology Stack
 
 ### Frontend
@@ -128,9 +88,10 @@ Analysis history is also stored locally for the current MVP implementation.
 
 ### AI / Model Integration
 
-* NVIDIA NIM
-* NVIDIA API
-* OpenAI-compatible API interface where applicable
+* Groq API
+* Tavily API
+* LLM-based claim verification
+* Web-based evidence retrieval
 
 ### Storage
 
@@ -144,7 +105,6 @@ A persistent database can be introduced in a future version.
 ---
 
 ## Project Structure
-## System Architecture
 
 HalluciCheck follows a modular frontend-backend architecture designed for claim-level AI verification.
 
@@ -220,7 +180,8 @@ HalluciCheck follows a modular frontend-backend architecture designed for claim-
                          │ Evidence-Based      │
                          │ Verification        │
                          └─────────────────────┘
-                         
+
+```                        
 ## Backend API
 
 ### Analyze Content
@@ -505,10 +466,10 @@ The current version is an MVP and has several limitations:
 
 * Analysis history is stored only in the user's browser.
 * Clearing browser storage will remove locally stored history.
-* History is not synchronized between devices.
+* Analysis history is not synchronized across devices.
 * There is currently no user account system for persistent history.
-* Verification quality depends on the underlying analysis and available evidence.
-* The system should not be treated as an absolute source of truth for high-stakes decisions.
+* Verification quality depends on the available evidence and the underlying AI model.
+* The system should not be treated as an absolute source of truth, especially for high-stakes decisions.
 
 ---
 
